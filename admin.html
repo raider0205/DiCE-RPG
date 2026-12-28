@@ -8,6 +8,7 @@
   <title>관리자 로그인 · DiCE RPG</title>
   <style>
     * { box-sizing:border-box }
+    [hidden] { display:none }
     body { margin:0; color:#f1f5f9; background:#090e1e; font:16px/1.55 system-ui,sans-serif; word-break:keep-all; overflow-wrap:anywhere; color-scheme:dark }
     main { max-width:550px; margin:auto; padding:32px 18px }
     h1 { font-size:1.6rem; margin:20px 0 4px }
@@ -24,12 +25,17 @@
     button:focus-visible,input:focus-visible { outline:3px solid #7dd3fc; outline-offset:2px }
     #reset { background:#fe8191; margin-bottom:8px }
     #cancel { color:white; background:#30415a }
-    #status { color:#9febd5 }
-    #status[data-error="true"] { color:#ffabb8 }
+    #status, #keyStatus { color:#9febd5 }
+    #status[data-error="true"], #keyStatus[data-error="true"] { color:#ffabb8 }
+    .key-config { margin:0 0 16px; padding:0 0 12px; border-bottom:1px solid #30415a }
+    .key-actions { display:flex; flex-wrap:wrap; gap:6px 18px }
+    .key-actions button { width:auto; min-height:38px; background:transparent; color:#fcd47d; font-size:.86rem; padding:4px 0 }
+    #keyStatus { margin:0; font-size:.86rem }
+    #keyInput input { margin-bottom:0 }
     #phrase { user-select:none }
     ol { padding-left:20px }
   </style>
-  <script defer src="./admin.js"></script>
+  <script defer src="./admin.js?v=2"></script>
 </head>
 <body>
 <main>
@@ -39,18 +45,27 @@
   <p id="status" role="status" aria-live="polite"></p>
   <form id="login" autocomplete="off">
     <h2>관리자 로그인</h2>
+    <div class="key-config">
+      <p id="keyStatus" role="status" aria-live="polite"></p>
+      <div class="key-actions">
+        <button type="button" id="toggleKey" aria-expanded="false" aria-controls="keyInput" disabled>API 키 직접 입력</button>
+        <button type="button" id="retryKey" disabled>다시 불러오기</button>
+      </div>
+      <label id="keyInput" hidden>Firebase 웹 API 키
+        <input id="apiKey" disabled autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="웹 앱의 API 키만 입력하세요">
+      </label>
+    </div>
     <label>아이디<input id="email" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="admin 또는 기존 관리자 이메일"></label>
     <label>비밀번호<input id="password" type="password" required autocomplete="current-password"></label>
     <button id="loginButton" disabled>로그인</button>
     <p>기존 관리자는 이메일로도 로그인할 수 있습니다. 진행자(GM) 코드는 게임 로비에서 사용하세요.</p>
     <details id="settings">
-      <summary>최초 설정 및 웹 API 키 직접 입력</summary>
+      <summary>최초 설정 안내</summary>
       <ol>
         <li>프로젝트 소유자가 Firebase Authentication에서 이메일 및 비밀번호 로그인을 켜고 <code>admin@dice-rpg-6199f.invalid</code> 사용자를 직접 만듭니다.</li>
         <li>Realtime Database에 관리자 보안 규칙을 적용한 뒤 <code>/admins/사용자UID</code>를 불리언 <code>true</code>로 등록합니다.</li>
         <li><code>/dicePublic/webApiKey</code>에 Firebase 웹 API 키를 등록하면 다음부터 자동으로 불러옵니다. 이 경로는 공개됩니다.</li>
       </ol>
-      <label>웹 API 키 직접 입력 (선택)<input id="apiKey" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="자동 설정을 사용하려면 비워 두세요"></label>
       <p>서비스 계정 키나 비밀번호를 웹 API 키로 사용하지 마세요.</p>
       <a href="https://github.com/raider0205/DiCE-RPG/blob/main/ADMIN.md" target="_blank" rel="noopener noreferrer">설정 및 백업 복원 안내 ↗</a>
     </details>
